@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lena-stanski-autorin.github.io/sitemap.xml

@@ -1,0 +1,959 @@
+/* ==========================================================================
+   Lena Stanski – Book Page Styles (Sunlight on the Trigger)
+   Matches reference Figures 5, 6 & 8.
+   ========================================================================== */
+
+/* Hero with soft left-side sunbeams (desktop & fold) */
+.book-hero {
+  position: relative;
+  padding: 24px 0 116px;
+  color: var(--light-body);
+  background:
+    linear-gradient(
+      128deg,
+      transparent 8%,
+      rgba(255, 244, 204, 0.11) 21%,
+      transparent 34%
+    ),
+    linear-gradient(
+      128deg,
+      transparent 22%,
+      rgba(255, 244, 204, 0.07) 31%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 24% 38%,
+      rgba(242, 217, 155, 0.16),
+      transparent 36%
+    ),
+    linear-gradient(
+      180deg,
+      var(--fg-book-top) 0%,
+      var(--fg-main) 68%,
+      var(--fg-main) 100%
+    );
+}
+
+.book-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+.book-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 50px;
+  align-items: center;
+}
+
+.book-hero-visual,
+.book-hero-copy {
+  min-width: 0;
+}
+
+/* Warm linen arch on book page (upright cover) */
+.book-page-arch {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 62px 40px 30px;
+  border-radius: 200px 200px 24px 24px;
+  box-shadow: 0 0 54px rgba(242, 217, 155, 0.16);
+}
+
+.book-page-arch .book-obj {
+  max-width: 236px;
+}
+
+/* Status chip & age link */
+.book-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.book-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--gold-cta);
+  color: var(--ink-badge);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.book-age-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.book-age-link:hover {
+  color: var(--light-heading);
+}
+
+.book-location {
+  margin: 0 0 8px;
+}
+
+/* Cover-inspired serif title (Cormorant Garamond) */
+.book-page-title {
+  margin: 0 0 14px;
+  font-family: var(--font-book-title);
+  font-size: 62px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--light-heading);
+}
+
+.book-title-italic {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.72em;
+  color: var(--gold-soft);
+  white-space: nowrap;
+}
+
+.book-page-tagline {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.48;
+  color: var(--light-heading);
+}
+
+.book-hero-tropes {
+  margin-bottom: 22px;
+}
+
+.book-hero-tropes .pill-dark {
+  background: var(--fg-book-tag);
+}
+
+/* Direct Poppy Verlag shop buttons */
+.shop-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.shop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.shop-btn:active {
+  transform: translateY(1px);
+}
+
+.shop-btn-print {
+  background: var(--gold-cta);
+  border-color: var(--gold-cta);
+  color: var(--ink-on-gold);
+}
+
+.shop-btn-print:hover {
+  background: var(--gold-cta-hover-book);
+  border-color: var(--gold-cta-hover-book);
+}
+
+.shop-btn-ebook {
+  background: var(--fg-book-shop);
+  border-color: rgba(252, 249, 242, 0.24);
+  color: var(--light-heading);
+}
+
+.shop-btn-ebook:hover {
+  background: var(--fg-book-shop-hover);
+  border-color: rgba(252, 249, 242, 0.45);
+}
+
+.shop-btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shop-btn-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.shop-btn-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+
+.book-price-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--light-price);
+}
+
+/* ==========================================================================
+   Book-page Horizon with Ironcliff Academy Silhouette
+   ========================================================================== */
+
+.book-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 86px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.book-horizon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.book-horizon-mid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.68;
+}
+
+.book-academy {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 300 / 86;
+  transform: translateX(-50%);
+  display: block;
+}
+
+/* ==========================================================================
+   Book Page – Body Content
+   ========================================================================== */
+
+.book-body {
+  position: relative;
+  z-index: 2;
+  margin-top: -2px;
+  background: var(--book-cream);
+  padding: 40px 0 54px;
+}
+
+.book-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 46px;
+  align-items: start;
+}
+
+.book-main-col,
+.book-sidebar {
+  min-width: 0;
+}
+
+.book-section-heading {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.16;
+  color: var(--ink);
+}
+
+.book-sub-heading {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: var(--ink);
+}
+
+.book-block {
+  margin-bottom: 32px;
+}
+
+.book-block:last-child {
+  margin-bottom: 0;
+}
+
+/* Klappentext & suspense beats */
+.synopsis-prose p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ink-book);
+}
+
+.synopsis-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.synopsis-prose .synopsis-beat {
+  margin: 18px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--gold-rule);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 18.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+/* Closing-line blockquote */
+.closing-quote {
+  margin: 22px 0 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--quote-tint);
+  border: 1px solid var(--quote-line);
+  border-left: 3px solid var(--gold-rule);
+}
+
+.closing-quote p {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.52;
+  color: var(--ink);
+}
+
+.closing-quote cite {
+  display: block;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-dark);
+}
+
+/* Dual POV cards */
+.leads-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.lead-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--card-warm);
+  border: 1px solid var(--border-book-card);
+}
+
+.lead-card-sage {
+  background: var(--sage-pale);
+  border-color: var(--sage-border);
+}
+
+.lead-role {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.lead-card-sage .lead-role {
+  color: var(--fg-dark);
+}
+
+.lead-name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lead-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-body);
+}
+
+/* Tropes & Themen grouped cards (matches Figure 5) */
+.tropes-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.trope-group-card {
+  padding: 18px 18px 20px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border-trope-group);
+}
+
+.trope-group-title {
+  margin: 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.trope-group-card .pill {
+  background: var(--ivory);
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+/* Collapsed content note (<details>, matches Figure 5) */
+.content-note {
+  scroll-margin-top: 84px;
+  border-radius: 14px;
+  background: var(--quote-tint);
+  border: 1px solid var(--quote-line);
+  padding: 13px 16px;
+}
+
+.content-note summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.content-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.content-note summary::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  border-left: 6px solid var(--fg-dark);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.content-note[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.content-note p {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--quote-line);
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink-book);
+}
+
+/* ==========================================================================
+   Book Page – Right Sidebar Cards (matches Figures 5 & 6)
+   ========================================================================== */
+
+.book-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-card {
+  background: var(--card);
+  border: 1px solid var(--border-book-card);
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+
+.bonus-sidebar-card {
+  border: 1.5px solid var(--gold-rim-card);
+}
+
+.bonus-card-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.mini-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-rule);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--linen);
+}
+
+.mini-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.bonus-card-head .eyebrow {
+  margin-bottom: 0;
+}
+
+.bonus-card-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-body);
+}
+
+/* Clickable 4:5 tropes graphic button (matches Figure 5) */
+.tropes-card-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border-radius: 20px;
+  border: 1px solid var(--border-book-card);
+  background: var(--card);
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tropes-card-btn:hover {
+  border-color: var(--gold-rule);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px rgba(var(--shadow-rgb), 0.22);
+}
+
+.tropes-graphic-frame {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--linen);
+}
+
+.tropes-graphic-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tropes-card-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-dark);
+}
+
+/* Produktdetails definition list (matches Figure 5) */
+.specs-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 16px;
+  margin: 12px 0 0;
+}
+
+.specs-item {
+  margin: 0;
+}
+
+.specs-item dt {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-spec-label);
+  margin-bottom: 2px;
+}
+
+.specs-item dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Standalone 2-Slide Tropes Lightbox (matches Figure 8)
+   ========================================================================== */
+
+dialog.lightbox-dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid rgba(255, 253, 249, 0.16);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 64px -18px rgba(var(--shadow-rgb), 0.48);
+  overflow: hidden;
+}
+
+dialog.lightbox-dialog::backdrop {
+  background: rgba(22, 34, 26, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.lightbox-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: stretch;
+}
+
+.lightbox-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1B241E;
+  padding: 20px;
+  min-height: 380px;
+}
+
+/* Dual focus ring on mixed-tone lightbox media */
+.lightbox-media :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+
+.lightbox-counter {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(20, 30, 23, 0.72);
+  color: var(--light-heading);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  z-index: 2;
+}
+
+.lightbox-stage {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.lightbox-stage img {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 253, 249, 0.92);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.lightbox-nav:hover {
+  background: var(--card);
+}
+
+.lightbox-prev {
+  left: 12px;
+}
+
+.lightbox-next {
+  right: 12px;
+}
+
+.lightbox-info {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 20px;
+}
+
+.lightbox-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--soft-linen-line);
+}
+
+.lightbox-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lightbox-handle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lightbox-credit {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.lightbox-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.24;
+  color: var(--ink);
+}
+
+.lightbox-caption {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink-body);
+}
+
+.lightbox-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.lightbox-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--border-book-card);
+  cursor: pointer;
+}
+
+.lightbox-dot[aria-selected="true"] {
+  background: var(--fg-main);
+}
+
+.lightbox-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lightbox-disclaimer {
+  margin: 0;
+  font-size: 11.5px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Responsive Tiers (Book Page)
+   ========================================================================== */
+
+@media (max-width: 899px) {
+  .book-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--fold-gap);
+    row-gap: 24px;
+  }
+
+  .book-page-arch {
+    padding: 58px 40px 28px;
+  }
+
+  .book-page-arch .book-obj {
+    max-width: 196px;
+  }
+
+  .book-page-title {
+    font-size: 46px;
+  }
+
+  .book-page-tagline {
+    font-size: 16.5px;
+  }
+
+  .shop-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .book-body-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--fold-gap);
+    row-gap: 28px;
+  }
+
+  .leads-grid,
+  .tropes-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .synopsis-prose p {
+    font-size: 13.5px;
+  }
+
+  .synopsis-prose .synopsis-beat {
+    font-size: 17px;
+  }
+
+  .lightbox-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lightbox-media {
+    min-height: 280px;
+    padding: 18px;
+  }
+
+  .lightbox-stage img {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 619px) {
+  /* Pixel-stopped mobile hero background keeps glow off stacked gold text */
+  .book-hero {
+    padding: 18px 0 86px;
+    background:
+      linear-gradient(
+        145deg,
+        transparent 0,
+        rgba(255, 244, 204, 0.09) 140px,
+        transparent 270px
+      ),
+      radial-gradient(
+        circle 205px at 50% 225px,
+        rgba(242, 217, 155, 0.18),
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        var(--fg-book-top) 0%,
+        var(--fg-main) 400px,
+        var(--fg-main) 100%
+      );
+  }
+
+  .book-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .book-page-arch {
+    max-width: 304px;
+    padding: 56px 38px 26px;
+  }
+
+  .book-page-arch .book-obj {
+    max-width: 190px;
+  }
+
+  .book-page-title {
+    font-size: 44px;
+  }
+
+  .book-page-tagline {
+    font-size: 16px;
+  }
+
+  .book-horizon {
+    height: 58px;
+  }
+
+  .book-body {
+    padding: 30px 0 42px;
+  }
+
+  .book-body-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .book-section-heading {
+    font-size: 26px;
+  }
+
+  .book-sub-heading {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 369px) {
+  .book-page-arch {
+    max-width: 288px;
+    padding: 54px 36px 26px;
+  }
+
+  .book-page-arch .book-obj {
+    max-width: 176px;
+  }
+
+  .book-page-title {
+    font-size: 38px;
+  }
+
+  .specs-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

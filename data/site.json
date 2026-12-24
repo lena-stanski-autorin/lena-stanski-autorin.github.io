@@ -1,0 +1,239 @@
+{
+  "site": {
+    "url": "https://lena-stanski-autorin.github.io",
+    "lang": "de",
+    "locale": "de_DE",
+    "description": "Lena Stanski – Romance Autorin & Podcasterin aus dem Ruhrgebiet. Debütroman Sunlight on the Trigger (Poppy Verlag, ab 12.01.2027) und Video-Podcast LeYa – Dein Buchpodcast.",
+    "descriptionReleased": "Lena Stanski – Romance Autorin & Podcasterin aus dem Ruhrgebiet. Debütroman Sunlight on the Trigger (Poppy Verlag, jetzt erhältlich) und Video-Podcast LeYa – Dein Buchpodcast.",
+    "legalPageTitle": "Impressum & Datenschutz – Lena Stanski",
+    "legalDescription": "Impressum und Datenschutzerklärung für die Autorenwebsite von Lena Stanski."
+  },
+  "author": {
+    "name": "Lena Stanski",
+    "firstName": "Lena",
+    "subtitle": "Romance Autorin & Podcasterin",
+    "pageTitle": "Lena Stanski – Romance Autorin & Podcasterin",
+    "greeting": "Hi, ich bin Lena.",
+    "handle": "@literally_lena_stanski_autorin",
+    "igUrl": "https://www.instagram.com/literally_lena_stanski_autorin/",
+    "igReelsUrl": "https://www.instagram.com/literally_lena_stanski_autorin/reels/",
+    "lovelybooksUrl": "https://www.lovelybooks.de/autor/Lena-Stanski/",
+    "email": "lena.stanski.autorin@gmail.com",
+    "footerLeft": "© 2026 Lena Stanski · Ruhrgebiet",
+    "lead": "Romantic Suspense inmitten moralischer Grauzonen, emotionaler Narben und ungezügelter Gefühle.",
+    "bio1": "Ursprünglich komme ich aus Köln, lebe heute im Ruhrgebiet und schreibe schon, seit ich vierzehn bin. Meine Geschichten entstehen aus Musik, Momentaufnahmen und all den Figuren, die so lange in meinem Kopf bleiben, bis sie endlich aufs Papier müssen.",
+    "bio2": "Besonders wichtig sind mir Charaktere, die kämpfen, fallen und wieder aufstehen – und eine Liebe, die nicht immer einfach ist, aber umso tiefer geht. Wenn ich nicht schreibe, verbringe ich meine Zeit am liebsten mit Lesen, kreativen Projekten, beim Reiten oder bei gemütlichen Kaffee- und Tee-Dates mit Freund:innen.",
+    "facts": [
+      { "dt": "Zuhause", "dd": "Ruhrgebiet (aus Köln)" },
+      { "dt": "Ich schreibe", "dd": "Romantic Suspense" },
+      { "dt": "Podcast", "dd": "LeYa – Dein Buchpodcast" }
+    ]
+  },
+  "instagramSection": {
+    "eyebrow": "Auf Instagram",
+    "heading": "Noch näher an meinen Geschichten.",
+    "body": "Abseits der Buchseiten passiert am meisten: Auf meinem Profil nehme ich dich mit hinter die Kulissen, teile neue Ideen und bleibe mit dir im Austausch.",
+    "tags": [
+      "Reels & Teaser",
+      "Schreiballtag",
+      "Buch-Updates",
+      "Podcast-Einblicke"
+    ],
+    "cardSubtitle": "Aktuelle Beiträge & Reels",
+    "primaryCta": "Auf Instagram folgen",
+    "secondaryCta": "Direkt zu den Reels"
+  },
+  "books": [
+    {
+      "id": "sunlight",
+      "slug": "sunlight-on-the-trigger",
+      "title": "Sunlight on the Trigger",
+      "titleItalic": "on the",
+      "pageTitle": "Sunlight on the Trigger – Lena Stanski",
+      "metaDescription": "Sunlight on the Trigger von Lena Stanski – Romantic Suspense an der fiktiven Ironcliff Academy in West Virginia. Erscheint am 12.01.2027 beim Poppy Verlag.",
+      "metaDescriptionReleased": "Sunlight on the Trigger von Lena Stanski – Romantic Suspense an der fiktiven Ironcliff Academy in West Virginia. Jetzt erhältlich beim Poppy Verlag.",
+      "coverImage": "assets/img/sunlight-cover.webp",
+      "tropesImage": "assets/img/sunlight-tropes.webp",
+      "releaseDate": "2027-01-12",
+      "releaseTimezone": "Europe/Berlin",
+      "releaseOverride": null,
+      "releaseBadge": "Ab 12.01.2027",
+      "releasedBadge": "Jetzt erhältlich",
+      "publisher": "Poppy Verlag",
+      "homeEyebrow": "Mein Debütroman · Poppy Verlag · Vorbestellung",
+      "homeEyebrowReleased": "Mein Debütroman · Poppy Verlag · Jetzt erhältlich",
+      "heroChip": "Vorbestellung · ab 12.01.2027",
+      "heroChipReleased": "Jetzt erhältlich · erschienen am 12.01.2027",
+      "heroAgeLink": "ab 18 Jahren · Inhaltshinweis",
+      "heroLocation": "Ironcliff Academy · West Virginia · Romantic Suspense",
+      "tagline": "An der Ironcliff Academy wird Disziplin erwartet. Gefühle sind nicht vorgesehen. Und Vertrauen kann tödlich enden.",
+      "shortBlurb": "Lilac Arcane ist an die militärische Eliteakademie zurückgekehrt, um eines zu beweisen: Sie ist nicht schwach. Dann wird eine Kadettin ermordet – und der ehemalige Soldat und FBI-Ermittler John Kendrick wird als neuer Ausbilder eingeschleust. Beim gemeinsamen Training kommen sie einander näher. Zu nah.",
+      "fullSynopsis": [
+        "Lilac Arcane ist an die militärische Eliteakademie zurückgekehrt, um eines zu beweisen: Sie ist nicht schwach. Trotz Panikattacken, schmerzhafter Erinnerungen und einer Ausbildung, die sie täglich an ihre Grenzen bringt, kämpft sie verbissen um ihren Abschluss.",
+        "Dann wird eine Kadettin ermordet.",
+        "Um den Fall unauffällig zu untersuchen, wird der ehemalige Soldat und FBI-Ermittler John Kendrick als neuer Ausbilder an die Academy eingeschleust. Er erkennt in Lilac etwas, das sie selbst längst nicht mehr sieht: Stärke, Potenzial – und den unbedingten Willen, sich ihre Vergangenheit nicht länger zum Gefängnis machen zu lassen.",
+        "Beim gemeinsamen Training kommen sie einander näher. Zu nah.",
+        "Denn eine Beziehung zwischen Ausbilder und Kadettin ist streng verboten. Während Lilac und John gegen eine Anziehung kämpfen, der sie sich immer weniger entziehen können, gerät Lilac zunehmend ins Visier des Täters. Drohungen, Geheimnisse und falsche Spuren ziehen sich durch die Academy – und plötzlich ist nicht mehr klar, wem sie überhaupt noch vertrauen kann.",
+        "Zwischen militärischer Disziplin und moralischen Grauzonen müssen Lilac und John entscheiden, wie viel sie für die Wahrheit, ihre Freiheit und eine Liebe riskieren, die niemals hätte entstehen dürfen."
+      ],
+      "closingLine": "Eine fesselnde Romantic Suspense über emotionale Narben, weibliche Wut und den Mut, sich aus den Fesseln der eigenen Vergangenheit zu befreien.",
+      "closingCite": "Poppy Verlag",
+      "homeTropes": [
+        "Forbidden Love",
+        "Age Gap",
+        "Grumpy x Sunshine",
+        "Secret Identity",
+        "Military Setting"
+      ],
+      "tropeGroups": [
+        {
+          "title": "Nähe & Dynamik",
+          "items": [
+            "Forbidden Love",
+            "Age Gap",
+            "Grumpy x Sunshine",
+            "Ausbilder x Kadettin",
+            "Only One Bed",
+            "Military Romance"
+          ]
+        },
+        {
+          "title": "Spannung & Academy",
+          "items": [
+            "Secret Identity",
+            "Military Setting",
+            "Undercover-Ermittlungen",
+            "Feminine Rage",
+            "Moralische Grauzonen"
+          ]
+        }
+      ],
+      "leads": [
+        {
+          "role": "Kadettin",
+          "name": "Lilac Arcane",
+          "tone": "light",
+          "text": "Zurück an der Ironcliff Academy, um trotz Panikattacken und schmerzhafter Erinnerungen ihren Abschluss zu erkämpfen – und zu beweisen, dass sie nicht schwach ist."
+        },
+        {
+          "role": "Ausbilder · Undercover",
+          "name": "John Kendrick",
+          "tone": "sage",
+          "text": "Ehemaliger Soldat und FBI-Ermittler, der als neuer Ausbilder eingeschleust wird, um den Mord an einer Kadettin unauffällig zu untersuchen."
+        }
+      ],
+      "preorderShort": "Zum Printexemplar gibt es eine exklusive, selbst gezeichnete Charakterkarte.",
+      "preorderFull": "Nur während des Vorbestellzeitraums erhältst du zu deinem Printexemplar eine exklusive, von mir selbst gezeichnete Charakterkarte. Nach dem Erscheinungstermin ist sie nicht mehr regulär Bestandteil der Bestellung.",
+      "priceNote": "Preise für Deutschland · Österreich im Poppy-Shop: Print 19,90 € / eBook 9,90 €. Versand nach DE & AT.",
+      "buyLinks": [
+        {
+          "store": "Poppy Verlag · Print",
+          "detail": "18,99 € (DE) · inkl. Charakterkarte",
+          "detailReleased": "18,99 € (DE) · Printausgabe",
+          "tag": "Vorbestellen",
+          "tagReleased": "Kaufen",
+          "url": "https://poppy-verlag.de/products/sunlight-on-the-trigger?variant=56323580232007"
+        },
+        {
+          "store": "Poppy Verlag · eBook",
+          "detail": "8,99 € (DE) · digitale Ausgabe",
+          "detailReleased": "8,99 € (DE) · digitale Ausgabe",
+          "tag": "eBook",
+          "tagReleased": "eBook",
+          "url": "https://poppy-verlag.de/products/sunlight-on-the-trigger?variant=56323580264775"
+        }
+      ],
+      "specs": [
+        { "dt": "Erscheint", "dtReleased": "Erschienen", "dd": "12. Januar 2027" },
+        { "dt": "Verlag", "dd": "Poppy Verlag" },
+        { "dt": "Genre", "dd": "Romantic Suspense" },
+        { "dt": "Erzählweise", "dd": "Dual POV" },
+        { "dt": "Setting", "dd": "Fiktive Eliteakademie, West Virginia" },
+        { "dt": "Empfohlen", "dd": "ab 18 Jahren" },
+        { "dt": "Umfang", "dd": "ca. 400 Seiten" },
+        { "dt": "Format", "dd": "14,8 × 21 cm" }
+      ],
+      "contentNoteSummary": "Hinweis zu sensiblen Inhalten (aufklappen)",
+      "contentNote": "Die Geschichte behandelt unter anderem sexuelle Gewalt in der Vergangenheit, Panikattacken, toxische Beziehungsdynamiken, Mord, Gewalt und Suizid. Eine ausführliche Einordnung der Inhalte befindet sich im Buch.",
+      "tropesLightbox": {
+        "title": "Tropes: Sunlight on the Trigger",
+        "credit": "Poppy Verlag · Dez. 2026",
+        "caption": "Die Tropes zu Sunlight on the Trigger: Forbidden Love, Age Gap, Grumpy x Sunshine, Secret Identity und Military Setting. Erscheint am 12.01.2027 beim Poppy Verlag.",
+        "slide2Note": "Buchcover · Print (14,8 × 21 cm).",
+        "disclaimer": "Für aktuelle Beiträge und Reels geht es direkt zu Instagram."
+      },
+      "theme": {
+        "layout": "sunlit-clearing",
+        "heroBg": "#435C4C",
+        "heroTop": "#395041",
+        "arch": "warm-linen",
+        "bodyBg": "#F6F3EA",
+        "accent": "#E4C580",
+        "homeDivider": "pine-ridge",
+        "bookDivider": "pine-ridge-academy"
+      }
+    }
+  ],
+  "podcast": {
+    "title": "LeYa – Dein Buchpodcast",
+    "hosts": "Mit Lena & Yara",
+    "eyebrow": "Video-Podcast auf Spotify",
+    "igHandle": "@leya.buchpodcast",
+    "igUrl": "https://www.instagram.com/leya.buchpodcast/",
+    "spotifyUrl": "https://open.spotify.com/show/0PrLSYbHjAwq17D5Li59F4",
+    "showEmbedUrl": "https://open.spotify.com/embed/show/0PrLSYbHjAwq17D5Li59F4/video?utm_source=oembed",
+    "gdprNote": "2-Klick (DSGVO) · 18+ ggf. mit Login",
+    "description": "Gemeinsam mit Yara lache, philosophiere und diskutiere ich über alles, was die Welt der Bücher zu bieten hat – von der ersten Idee einer Geschichte bis zum fertigen Buch im Regal, inklusive jeder Menge Bookish Trash Talk.",
+    "episodes": [
+      {
+        "id": "2Am57Ehm1IyJSKXqDIiUfy",
+        "shortNum": "Folge #035",
+        "title": "#035 – Internetaussetzer & bookish Jahreshighlights",
+        "date": "16. Dez. 2026",
+        "duration": "31:49",
+        "tag": "Video · 18+",
+        "summary": "Die letzte Folge 2026 mit persönlichen Updates, den liebsten Büchern des Jahres und dem Ausblick auf 2027.",
+        "url": "https://open.spotify.com/episode/2Am57Ehm1IyJSKXqDIiUfy",
+        "embedUrl": "https://open.spotify.com/embed/episode/2Am57Ehm1IyJSKXqDIiUfy/video?utm_source=oembed"
+      },
+      {
+        "id": "6EWIYGQqdtlILNRdOTz2Yu",
+        "shortNum": "Folge #034",
+        "title": "#034 – Feige Verlage & Tropes... viele Tropes",
+        "date": "04. Nov. 2026",
+        "duration": "1:22:31",
+        "tag": "Video · 18+",
+        "summary": "Über den Trope-Hype, Vor- und Nachteile von Tropes und die Frage, ob Verlage lieber auf sichere Formeln statt auf Vielfalt setzen.",
+        "url": "https://open.spotify.com/episode/6EWIYGQqdtlILNRdOTz2Yu",
+        "embedUrl": "https://open.spotify.com/embed/episode/6EWIYGQqdtlILNRdOTz2Yu/video?utm_source=oembed"
+      },
+      {
+        "id": "1Dnvz2yi1JRYn3owD07gR1",
+        "shortNum": "Folge #033",
+        "title": "Folge 33 – The DARK in Dark Romance & twistige Plottwists",
+        "date": "21. Okt. 2026",
+        "duration": "1:17:40",
+        "tag": "Video · 18+",
+        "summary": "Leserückblick mit Spoilern und Inhaltswarnung – von Dark Romance bis zu überraschenden Plottwists.",
+        "url": "https://open.spotify.com/episode/1Dnvz2yi1JRYn3owD07gR1",
+        "embedUrl": "https://open.spotify.com/embed/episode/1Dnvz2yi1JRYn3owD07gR1/video?utm_source=oembed"
+      },
+      {
+        "id": "2JZHes0cnxqMd4EXxL18fO",
+        "shortNum": "Folge #025",
+        "title": "#025 – Unzuverlässige Erzähler & perfektioniertes Storytelling",
+        "date": "20. Mai 2026",
+        "duration": "1:14:58",
+        "tag": "Video · ohne Login",
+        "summary": "Gespräch über unzuverlässige Erzähler und starkes Storytelling (u. a. Don't Let the Forest In und Pen Pal, mit Spoilern).",
+        "url": "https://open.spotify.com/episode/2JZHes0cnxqMd4EXxL18fO",
+        "embedUrl": "https://open.spotify.com/embed/episode/2JZHes0cnxqMd4EXxL18fO/video?utm_source=oembed"
+      }
+    ]
+  },
+  "contactModal": {
+    "title": "Kontakt",
+    "intro": "Für Leserpost, Kooperationen oder Fragen rund um Sunlight on the Trigger und den Podcast:",
+    "emailPlaceholder": "[E-Mail-Adresse wird vor Launch ergänzt]"
+  }
+}

@@ -1,0 +1,49 @@
+name: Daily Site Sync (Podcast & Release Date)
+
+on:
+  schedule:
+    # Daily at 07:15 UTC (08:15 Europe/Berlin in winter)
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-site-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Spotify for new LeYa podcast episodes
+        env:
+          # Optional: add these two secrets only if you want automatic Spotify
+          # API episode descriptions; the sync works without them.
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+        run: python3 scripts/sync_podcast.py
+
+      - name: Rebuild static site (including Europe/Berlin release-date state)
+        run: python3 scripts/build.py
+
+      - name: Commit and push updates if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.io"
+          git add data/site.json index.html buecher/ impressum/ 404.html sitemap.xml
+          git commit -m "Automated site update (podcast & release state)"
+          git push
