@@ -408,7 +408,12 @@ def render_preorder_modal(book: dict[str, Any], modal_id: str = "preorder-modal"
             f'<span class="modal-link-tag"><span data-text-preorder="{esc(link["tag"])}" data-text-released="{esc(tag_rel)}">{esc(tag_cur)}</span>{ICON_ARROW_UP_RIGHT}</span>'
             f'</a>'
         )
-    price_note_html = esc(book["priceNote"]).replace("19,90 € /", "19,90&nbsp;€&nbsp;/")
+    price_note = (book.get("priceNote") or "").strip()
+    footnote_html = (
+        f'\n      <p class="dialog-footnote">{esc(price_note)}</p>'
+        if price_note
+        else ""
+    )
     title_cur = "Jetzt kaufen" if released else "Jetzt vorbestellen"
     intro_pre = f'{book["title"]} (ab 12.01.2027) beim {book["publisher"]} vorbestellen:'
     intro_rel = f'{book["title"]} beim {book["publisher"]} bestellen:'
@@ -422,8 +427,7 @@ def render_preorder_modal(book: dict[str, Any], modal_id: str = "preorder-modal"
       <p class="dialog-intro" data-text-preorder="{esc(intro_pre)}" data-text-released="{esc(intro_rel)}">{intro_cur}</p>
       <div class="modal-link-list">
         {chr(10).join("        " + r for r in rows).strip()}
-      </div>
-      <p class="dialog-footnote">{price_note_html}</p>
+      </div>{footnote_html}
     </div>
   </dialog>"""
 
@@ -790,7 +794,12 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
         .replace("West Virginia", "West&nbsp;Virginia")
         .replace("Romantic Suspense", "Romantic&nbsp;Suspense")
     )
-    price_note_html = esc(book["priceNote"]).replace("19,90 € /", "19,90&nbsp;€&nbsp;/")
+    price_note = (book.get("priceNote") or "").strip()
+    price_note_block = (
+        f'\n            <p class="book-price-note">{esc(price_note)}</p>'
+        if price_note
+        else ""
+    )
     title_html = format_book_title(book["title"], book.get("titleItalic"))
 
     tropes_hero_html = "\n".join(
@@ -927,8 +936,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
             </ul>
             <div class="shop-actions">
 {chr(10).join(shop_buttons_html)}
-            </div>
-            <p class="book-price-note">{price_note_html}</p>
+            </div>{price_note_block}
           </div>
         </div>
       </div>

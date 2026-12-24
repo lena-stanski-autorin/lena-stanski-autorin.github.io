@@ -124,20 +124,20 @@
       ],
       "preorderShort": "Zum Printexemplar gibt es eine exklusive, selbst gezeichnete Charakterkarte.",
       "preorderFull": "Nur während des Vorbestellzeitraums erhältst du zu deinem Printexemplar eine exklusive, von mir selbst gezeichnete Charakterkarte. Nach dem Erscheinungstermin ist sie nicht mehr regulär Bestandteil der Bestellung.",
-      "priceNote": "Preise für Deutschland · Österreich im Poppy-Shop: Print 19,90 € / eBook 9,90 €. Versand nach DE & AT.",
+      "priceNote": "",
       "buyLinks": [
         {
           "store": "Poppy Verlag · Print",
-          "detail": "18,99 € (DE) · inkl. Charakterkarte",
-          "detailReleased": "18,99 € (DE) · Printausgabe",
+          "detail": "Printausgabe · inkl. Charakterkarte",
+          "detailReleased": "Printausgabe",
           "tag": "Vorbestellen",
           "tagReleased": "Kaufen",
           "url": "https://poppy-verlag.de/products/sunlight-on-the-trigger?variant=56323580232007"
         },
         {
           "store": "Poppy Verlag · eBook",
-          "detail": "8,99 € (DE) · digitale Ausgabe",
-          "detailReleased": "8,99 € (DE) · digitale Ausgabe",
+          "detail": "Digitale Ausgabe",
+          "detailReleased": "Digitale Ausgabe",
           "tag": "eBook",
           "tagReleased": "eBook",
           "url": "https://poppy-verlag.de/products/sunlight-on-the-trigger?variant=56323580264775"
