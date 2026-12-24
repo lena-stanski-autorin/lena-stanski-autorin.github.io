@@ -13,11 +13,12 @@ Read this before modifying files in this repository.
 - **Relative paths:** Keep asset and internal page links relative (`./`, `../`, `../../`) so the site works on both `https://<owner>.github.io/` and project subpaths.
 - **Git repository format:** This repository uses Git's `sha256` object format (`object-format=sha256`) and is **public** (GitHub Pages Free). Never commit private notes, secrets, or personal data not meant to be public.
 
-## 2. Privacy & Zero-Third-Party-Request Rule (DSGVO)
+## 2. Privacy & Minimal-Third-Party-Request Rule (DSGVO)
 
-- **Zero external network requests on initial load** of every page:
+- **Only one approved lightweight external beacon on initial load (GoatCounter):**
   - All fonts (`Fraunces`, `Cormorant Garamond`, `Plus Jakarta Sans`, `IBM Plex Mono`) must remain self-hosted WOFF2 files in `assets/fonts/`. Never load Google Fonts or external CDNs.
-  - Never embed live Instagram feeds, Meta scripts, analytics, or third-party tracking/cookies.
+  - Never embed live Instagram feeds, Meta scripts, Google Analytics, ad trackers, or cookies.
+  - Cookieless, EU-hosted **GoatCounter** (`https://gc.zgo.at/count.js` → `site.goatcounterUrl` in `data/site.json`, disclosed in Datenschutzerklärung section 4) is the only external script permitted on initial load.
   - Keep *LeYa – Dein Buchpodcast* behind the **2-click Spotify embed** (`Spotify-Player laden` mounts the iframe on user click; `Zurück zur Vorschau` removes it cleanly without persisting consent).
   - On the Spotify iframe, use `allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"` and **omit `web-share`**.
   - Every external `<a href="https://...">` link must include `target="_blank" rel="noopener"`.
@@ -55,6 +56,6 @@ Read this before modifying files in this repository.
 ## 6. Verification Checklist After Changes
 
 1. Run `python3 scripts/build.py`.
-2. Verify zero external network requests, zero console errors, and zero horizontal overflow across `1200`, `768`, `390`, and `344` px on Home, Book Page, and Impressum.
+2. Verify no unexpected external network requests (only GoatCounter's `gc.zgo.at` / `goatcounter.com` beacon), zero console errors, and zero horizontal overflow across `1200`, `768`, `390`, and `344` px on Home, Book Page, and Impressum.
 3. Verify `768px` foldable hinge clearance (`[356, 412]`), single-line nav, and `>= 12px` book-arch corner clearance.
 4. Test interactive dialogs (`#preorder-modal`, `#contact-modal`, `#tropes-lightbox`), podcast tabs + 2-click Spotify toggle, and `?release=released`.

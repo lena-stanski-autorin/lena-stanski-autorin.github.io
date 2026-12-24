@@ -2,7 +2,7 @@
 
 Static German author website for **Lena Stanski** (*Romance Autorin & Podcasterin*), hosted on GitHub Pages at [lena-stanski-autorin.github.io](https://lena-stanski-autorin.github.io/).
 
-Built with zero runtime frameworks, zero third-party requests on initial load, self-hosted WOFF2 typography, and a small Python 3 standard-library static generator.
+Built with zero runtime frameworks, self-hosted WOFF2 typography, cookieless EU-hosted analytics, and a small Python 3 standard-library static generator.
 
 ## Repository Structure
 
@@ -62,3 +62,10 @@ Then open:
 `.github/workflows/sync-podcast.yml` runs daily at `07:15 UTC` (and can be triggered manually via **Actions → Run workflow**):
 - Checks Spotify's public show embed for new *LeYa – Dein Buchpodcast* episodes (zero API keys required; keeps the newest non-explicit episode in slot 4 so logged-out visitors can still play an episode without signing in).
 - Rebuilds the static site via `scripts/build.py`, automatically flipping *Sunlight on the Trigger* from pre-order to available on `2027-01-12` (`Europe/Berlin`) in both static HTML/meta tags and client-side JS.
+
+## Analytics (GoatCounter)
+
+- **Dashboard:** [lena-stanski-autorin-github.goatcounter.com](https://lena-stanski-autorin-github.goatcounter.com/)
+- **Setup:** Configured via `site.goatcounterUrl` in `data/site.json` and injected into the HTML `<head>` by `scripts/build.py` (loads `https://gc.zgo.at/count.js` asynchronously).
+- **Privacy:** GoatCounter is open-source, cookie-free, and EU-hosted (Hetzner Germany/Finland), so it tracks daily visits, top pages, referrers, and countries without setting cookies or requiring a consent banner. Disclosed in `impressum/index.html` (Datenschutzerklärung, section 4).
+

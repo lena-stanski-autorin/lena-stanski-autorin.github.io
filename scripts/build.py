@@ -332,6 +332,7 @@ def render_head(
     og_image_alt: str = "",
     json_ld: dict[str, Any] | None = None,
     google_verification: str = "",
+    goatcounter_url: str = "",
     extra_css: list[str] | None = None,
     noindex: bool = False,
 ) -> str:
@@ -358,6 +359,11 @@ def render_head(
     if json_ld:
         ld_json = json.dumps(json_ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         ld_block = f'\n  <script type="application/ld+json">{ld_json}</script>'
+    gc_block = (
+        f'\n  <script data-goatcounter="{esc(goatcounter_url)}" async src="https://gc.zgo.at/count.js"></script>'
+        if goatcounter_url
+        else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -377,7 +383,7 @@ def render_head(
   <meta name="twitter:description" content="{esc(description)}">{twitter_image_tag}
   <link rel="icon" type="image/svg+xml" href="{root}assets/img/favicon.svg">
   {chr(10).join("  " + line for line in css_links).strip()}
-  <script src="{root}assets/js/main.js" defer></script>{ld_block}
+  <script src="{root}assets/js/main.js" defer></script>{gc_block}{ld_block}
 </head>"""
 
 
@@ -696,6 +702,7 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
         og_image_alt=f'Porträt von {author["name"]}',
         json_ld=home_json_ld,
         google_verification=(site.get("googleSiteVerification") or "").strip(),
+        goatcounter_url=(site.get("goatcounterUrl") or "").strip(),
     )
 
     return f"""{head}
@@ -1060,6 +1067,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
         og_image=book_img_url,
         og_image_alt=f'Buchcover von {book["title"]}',
         json_ld=book_json_ld,
+        goatcounter_url=(site.get("goatcounterUrl") or "").strip(),
         extra_css=["assets/css/book.css"],
     )
 
@@ -1249,6 +1257,7 @@ def build_legal_page(data: dict[str, Any]) -> str:
         og_image=f"{base_url}/assets/img/lena-portrait.webp",
         og_image_alt=f'Porträt von {author["name"]}',
         json_ld=legal_json_ld,
+        goatcounter_url=(site.get("goatcounterUrl") or "").strip(),
     )
 
     return f"""{head}
@@ -1293,7 +1302,7 @@ def build_legal_page(data: dict[str, Any]) -> str:
         <section id="datenschutz" class="legal-card" aria-labelledby="datenschutz-heading">
           <h2 id="datenschutz-heading">Datenschutzerklärung</h2>
           <span class="legal-status">Stand: Dezember 2026</span>
-          <p>Diese Website ist als schlanke, statische Seite aufgebaut. Beim reinen Besuch werden keine eigenen Cookies gesetzt, kein Tracking eingesetzt und keine externen Schriftarten oder Social-Media-Feeds geladen.</p>
+          <p>Diese Website ist als schlanke, statische Seite aufgebaut. Beim Besuch werden keine eigenen Cookies gesetzt und keine externen Schriftarten oder Social-Media-Feeds geladen.</p>
 
           <h3>1. Verantwortliche Stelle</h3>
           <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
@@ -1308,8 +1317,10 @@ def build_legal_page(data: dict[str, Any]) -> str:
           <h3>3. SSL-/TLS-Verschlüsselung</h3>
           <p>Diese Seite wird über eine verschlüsselte HTTPS-Verbindung ausgeliefert, damit übertragene Daten beim Abruf vor dem Mitlesen durch Dritte geschützt sind.</p>
 
-          <h3>4. Cookies, Tracking &amp; lokale Schriftarten</h3>
-          <p>Diese Website setzt selbst keine Cookies und verwendet keine Analyse-, Statistik- oder Werbedienste. Alle verwendeten Schriftarten und Bilder werden direkt zusammen mit dieser Website ausgeliefert; es findet keine Verbindung zu Google Fonts oder anderen externen Schriftservern statt.</p>
+          <h3>4. Cookies, lokale Schriftarten &amp; Reichweitenmessung (GoatCounter)</h3>
+          <p>Diese Website setzt selbst keine Cookies und verwendet keine Werbedienste. Alle verwendeten Schriftarten und Bilder werden direkt zusammen mit dieser Website ausgeliefert; es findet keine Verbindung zu Google Fonts oder anderen externen Schriftservern statt.</p>
+          <p>Zur datensparsamen statistischen Auswertung der Seitenaufrufe nutzt diese Website den Open-Source-Dienst <strong>GoatCounter</strong> (Betreiber: Martin Tournoij, Irland; Serverstandorte innerhalb der EU bei Hetzner in Deutschland und Finnland). Dabei werden ausschließlich aggregierte Nutzungsdaten wie aufgerufene Seite, Referrer (z. B. Suchmaschine oder Instagram), ungefähre Region/Land, Browsertyp und Bildschirmgröße erfasst. GoatCounter setzt keine Cookies, nutzt keinen lokalen Browserspeicher und erstellt keine personenbezogenen oder websiteübergreifenden Nutzungsprofile.</p>
+          <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung und Verbesserung dieses Webangebots). Weitere Informationen findest du in den <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">Datenschutzhinweisen von GoatCounter</a>.</p>
 
           <h3>5. Kontaktaufnahme per E-Mail</h3>
           <p>Wenn du mir per E-Mail schreibst, verarbeite ich deine E-Mail-Adresse sowie die von dir übermittelten Angaben ausschließlich, um deine Anfrage zu bearbeiten und zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen) bzw. Art. 6 Abs. 1 lit. b DSGVO, sofern es um vorvertragliche oder vertragliche Anliegen wie Kooperationen geht. Deine Angaben werden gelöscht, sobald die Anfrage abschließend erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
