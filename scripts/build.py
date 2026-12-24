@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -311,6 +312,14 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
+def today_berlin_iso() -> str:
+    try:
+        tz = ZoneInfo("Europe/Berlin") if ZoneInfo else timezone(timedelta(hours=1))
+    except Exception:
+        tz = timezone(timedelta(hours=1))
+    return datetime.now(tz).strftime("%Y-%m-%d")
+
+
 def render_head(
     *,
     title: str,
@@ -318,6 +327,11 @@ def render_head(
     canonical_url: str,
     root: str,
     site_name: str,
+    og_type: str = "website",
+    og_image: str = "",
+    og_image_alt: str = "",
+    json_ld: dict[str, Any] | None = None,
+    google_verification: str = "",
     extra_css: list[str] | None = None,
     noindex: bool = False,
 ) -> str:
@@ -328,26 +342,42 @@ def render_head(
     for href in extra_css or []:
         css_links.append(f'<link rel="stylesheet" href="{root}{href}">')
     robots_tag = '\n  <meta name="robots" content="noindex">' if noindex else ""
+    verify_tag = (
+        f'\n  <meta name="google-site-verification" content="{esc(google_verification)}">'
+        if google_verification
+        else ""
+    )
+    og_image_tags = ""
+    twitter_image_tag = ""
+    if og_image:
+        og_image_tags = f'\n  <meta property="og:image" content="{esc(og_image)}">'
+        if og_image_alt:
+            og_image_tags += f'\n  <meta property="og:image:alt" content="{esc(og_image_alt)}">'
+        twitter_image_tag = f'\n  <meta name="twitter:image" content="{esc(og_image)}">'
+    ld_block = ""
+    if json_ld:
+        ld_json = json.dumps(json_ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        ld_block = f'\n  <script type="application/ld+json">{ld_json}</script>'
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
-  <meta name="description" content="{esc(description)}">{robots_tag}
+  <meta name="description" content="{esc(description)}">{robots_tag}{verify_tag}
   <link rel="canonical" href="{esc(canonical_url)}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{esc(og_type)}">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="{esc(site_name)}">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(description)}">
-  <meta property="og:url" content="{esc(canonical_url)}">
+  <meta property="og:url" content="{esc(canonical_url)}">{og_image_tags}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
-  <meta name="twitter:description" content="{esc(description)}">
+  <meta name="twitter:description" content="{esc(description)}">{twitter_image_tag}
   <link rel="icon" type="image/svg+xml" href="{root}assets/img/favicon.svg">
   {chr(10).join("  " + line for line in css_links).strip()}
-  <script src="{root}assets/js/main.js" defer></script>
+  <script src="{root}assets/js/main.js" defer></script>{ld_block}
 </head>"""
 
 
@@ -598,12 +628,74 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
     cta_cur = "Jetzt kaufen" if featured_released else "Jetzt vorbestellen"
     bonus_hidden = " hidden" if featured_released else ""
 
+    base_url = site["url"].rstrip("/")
+    home_url = base_url + "/"
+    home_json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{base_url}/#website",
+                "url": home_url,
+                "name": author["name"],
+                "description": home_desc,
+                "inLanguage": "de",
+                "publisher": {"@id": f"{base_url}/#person"},
+            },
+            {
+                "@type": "Person",
+                "@id": f"{base_url}/#person",
+                "name": author["name"],
+                "url": home_url,
+                "image": f"{base_url}/assets/img/lena-portrait.webp",
+                "jobTitle": author["subtitle"],
+                "description": author["lead"],
+                "sameAs": [
+                    author["igUrl"],
+                    author["lovelybooksUrl"],
+                    podcast["spotifyUrl"],
+                    podcast["igUrl"],
+                ],
+            },
+            {
+                "@type": "PodcastSeries",
+                "@id": f"{base_url}/#podcast",
+                "name": podcast["title"],
+                "url": podcast["spotifyUrl"],
+                "description": podcast["description"],
+                "inLanguage": "de",
+                "image": f"{base_url}/assets/img/leya-cover.webp",
+                "sameAs": [podcast["spotifyUrl"], podcast["igUrl"]],
+            },
+            *[
+                {
+                    "@type": "Book",
+                    "@id": f'{base_url}/buecher/{b["slug"]}/#book',
+                    "name": b["title"],
+                    "url": f'{base_url}/buecher/{b["slug"]}/',
+                    "image": f'{base_url}/{b["coverImage"]}',
+                    "inLanguage": "de",
+                    "genre": "Romantic Suspense",
+                    "datePublished": b["releaseDate"],
+                    "author": {"@id": f"{base_url}/#person"},
+                    "publisher": {"@type": "Organization", "name": b["publisher"]},
+                }
+                for b in books
+            ],
+        ],
+    }
+
     head = render_head(
         title=author["pageTitle"],
         description=home_desc,
-        canonical_url=site["url"].rstrip("/") + "/",
+        canonical_url=home_url,
         root=root,
         site_name=author["name"],
+        og_type="website",
+        og_image=f"{base_url}/assets/img/lena-portrait.webp",
+        og_image_alt=f'Porträt von {author["name"]}',
+        json_ld=home_json_ld,
+        google_verification=(site.get("googleSiteVerification") or "").strip(),
     )
 
     return f"""{head}
@@ -895,12 +987,79 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
     chip_cur = chip_rel if released else book["heroChip"]
     bonus_hidden = " hidden" if released else ""
 
+    base_url = site["url"].rstrip("/")
+    book_url = f'{base_url}/buecher/{book["slug"]}/'
+    book_img_url = f'{base_url}/{book["coverImage"]}'
+    product_url = book["buyLinks"][0]["url"].split("?", 1)[0] if book.get("buyLinks") else ""
+    work_examples = []
+    for idx, link in enumerate(book.get("buyLinks", [])):
+        work_examples.append(
+            {
+                "@type": "Book",
+                "bookFormat": "https://schema.org/Paperback" if idx == 0 else "https://schema.org/EBook",
+                "name": f'{book["title"]} ({link["store"]})',
+                "url": link["url"],
+                "inLanguage": "de",
+            }
+        )
+    book_json_ld: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Book",
+                "@id": f"{book_url}#book",
+                "name": book["title"],
+                "url": book_url,
+                "image": book_img_url,
+                "description": book_desc,
+                "inLanguage": "de",
+                "genre": "Romantic Suspense",
+                "datePublished": book["releaseDate"],
+                "numberOfPages": 400,
+                "author": {
+                    "@type": "Person",
+                    "@id": f"{base_url}/#person",
+                    "name": author["name"],
+                    "url": f"{base_url}/",
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": book["publisher"],
+                    "url": "https://poppy-verlag.de/",
+                },
+                **({"sameAs": product_url} if product_url else {}),
+                **({"workExample": work_examples} if work_examples else {}),
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Startseite",
+                        "item": f"{base_url}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": book["title"],
+                        "item": book_url,
+                    },
+                ],
+            },
+        ],
+    }
+
     head = render_head(
         title=book["pageTitle"],
         description=book_desc,
-        canonical_url=f'{site["url"].rstrip("/")}/buecher/{book["slug"]}/',
+        canonical_url=book_url,
         root=root,
         site_name=author["name"],
+        og_type="book",
+        og_image=book_img_url,
+        og_image_alt=f'Buchcover von {book["title"]}',
+        json_ld=book_json_ld,
         extra_css=["assets/css/book.css"],
     )
 
@@ -1070,12 +1229,26 @@ def build_legal_page(data: dict[str, Any]) -> str:
         else '<span class="placeholder-chip">[wird ergänzt]</span>'
     )
 
+    base_url = site["url"].rstrip("/")
+    legal_url = f"{base_url}/impressum/"
+    legal_json_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Startseite", "item": f"{base_url}/"},
+            {"@type": "ListItem", "position": 2, "name": "Impressum & Datenschutz", "item": legal_url},
+        ],
+    }
+
     head = render_head(
         title=site["legalPageTitle"],
         description=site["legalDescription"],
-        canonical_url=f'{site["url"].rstrip("/")}/impressum/',
+        canonical_url=legal_url,
         root=root,
         site_name=author["name"],
+        og_image=f"{base_url}/assets/img/lena-portrait.webp",
+        og_image_alt=f'Porträt von {author["name"]}',
+        json_ld=legal_json_ld,
     )
 
     return f"""{head}
@@ -1212,39 +1385,80 @@ def build_404_page(data: dict[str, Any]) -> str:
 """
 
 
-def build_sitemap(data: dict[str, Any]) -> str:
+def parse_existing_sitemap_lastmods(path: Path) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    out: dict[str, str] = {}
+    for block in re.findall(r"<url>(.*?)</url>", text, re.S):
+        loc_m = re.search(r"<loc>(.*?)</loc>", block)
+        mod_m = re.search(r"<lastmod>(.*?)</lastmod>", block)
+        if loc_m and mod_m:
+            out[html.unescape(loc_m.group(1).strip())] = mod_m.group(1).strip()
+    return out
+
+
+def build_sitemap(
+    data: dict[str, Any],
+    *,
+    changed_urls: set[str],
+    existing_lastmods: dict[str, str],
+    today_iso: str,
+) -> str:
     base = data["site"]["url"].rstrip("/")
     urls = [f"{base}/"]
     for b in data["books"]:
         urls.append(f'{base}/buecher/{b["slug"]}/')
     urls.append(f"{base}/impressum/")
-    entries = "\n".join(
-        f"  <url>\n    <loc>{esc(u)}</loc>\n  </url>" for u in urls
-    )
+    entries = []
+    for u in urls:
+        lastmod = today_iso if (u in changed_urls or u not in existing_lastmods) else existing_lastmods[u]
+        entries.append(f"  <url>\n    <loc>{esc(u)}</loc>\n    <lastmod>{esc(lastmod)}</lastmod>\n  </url>")
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{entries}\n"
+        f'{chr(10).join(entries)}\n'
         "</urlset>\n"
     )
 
 
+def write_if_changed(path: Path, content: str) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
 def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    base = data["site"]["url"].rstrip("/")
+    today_iso = today_berlin_iso()
+    sitemap_path = ROOT_DIR / "sitemap.xml"
+    existing_lastmods = parse_existing_sitemap_lastmods(sitemap_path)
+    changed_urls: set[str] = set()
 
-    (ROOT_DIR / "index.html").write_text(build_home_page(data), encoding="utf-8")
+    if write_if_changed(ROOT_DIR / "index.html", build_home_page(data)):
+        changed_urls.add(f"{base}/")
 
     for book in data["books"]:
-        book_dir = ROOT_DIR / "buecher" / book["slug"]
-        book_dir.mkdir(parents=True, exist_ok=True)
-        (book_dir / "index.html").write_text(build_book_page(data, book), encoding="utf-8")
+        book_path = ROOT_DIR / "buecher" / book["slug"] / "index.html"
+        if write_if_changed(book_path, build_book_page(data, book)):
+            changed_urls.add(f'{base}/buecher/{book["slug"]}/')
 
-    legal_dir = ROOT_DIR / "impressum"
-    legal_dir.mkdir(parents=True, exist_ok=True)
-    (legal_dir / "index.html").write_text(build_legal_page(data), encoding="utf-8")
+    if write_if_changed(ROOT_DIR / "impressum" / "index.html", build_legal_page(data)):
+        changed_urls.add(f"{base}/impressum/")
 
-    (ROOT_DIR / "404.html").write_text(build_404_page(data), encoding="utf-8")
-    (ROOT_DIR / "sitemap.xml").write_text(build_sitemap(data), encoding="utf-8")
+    write_if_changed(ROOT_DIR / "404.html", build_404_page(data))
+    write_if_changed(
+        sitemap_path,
+        build_sitemap(
+            data,
+            changed_urls=changed_urls,
+            existing_lastmods=existing_lastmods,
+            today_iso=today_iso,
+        ),
+    )
 
     print("Built static site successfully:")
     print("  - index.html")
