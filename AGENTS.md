@@ -59,3 +59,7 @@ Read this before modifying files in this repository.
 2. Verify no unexpected external network requests (only GoatCounter's `gc.zgo.at` / `goatcounter.com` beacon), zero console errors, and zero horizontal overflow across `1200`, `768`, `390`, and `344` px on Home, Book Page, and Impressum.
 3. Verify `768px` foldable hinge clearance (`[356, 412]`), single-line nav, and `>= 12px` book-arch corner clearance.
 4. Test interactive dialogs (`#preorder-modal`, `#contact-modal`, `#tropes-lightbox`), podcast tabs + 2-click Spotify toggle, and `?release=released`.
+
+## 7. Open TODOs
+
+- **Update cover image:** Replace `assets/img/sunlight-cover.webp` with a higher-resolution version.
