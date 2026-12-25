@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 try:
     from zoneinfo import ZoneInfo
@@ -427,10 +428,86 @@ def render_footer(data: dict[str, Any], *, root: str) -> str:
   </footer>"""
 
 
+DEFAULT_BOOK_THEME = {
+    "heroBg": "#435C4C",
+    "heroTop": "#395041",
+    "bodyBg": "#F6F3EA",
+    "accent": "#E4C580",
+}
+
+
+def book_theme_style(book: dict[str, Any]) -> str:
+    """Return an inline CSS variable override string when a book overrides the default theme."""
+    theme = book.get("theme") or {}
+    mapping = [
+        ("heroBg", "--fg-main"),
+        ("heroTop", "--fg-book-top"),
+        ("bodyBg", "--book-cream"),
+        ("accent", "--gold-cta"),
+        ("darkTag", "--fg-dark"),
+        ("darkTag", "--fg-book-tag"),
+        ("shopDark", "--fg-book-shop"),
+    ]
+    decls = []
+    for key, var_name in mapping:
+        val = (theme.get(key) or "").strip()
+        if not val:
+            continue
+        if key in DEFAULT_BOOK_THEME and val.upper() == DEFAULT_BOOK_THEME[key].upper():
+            continue
+        decls.append(f"{var_name}: {esc(val)}")
+    return f' style="{"; ".join(decls)}"' if decls else ""
+
+
+def book_spec_value(book: dict[str, Any], dt_name: str) -> str:
+    for spec in book.get("specs") or []:
+        if (spec.get("dt") or "").strip().lower() == dt_name.lower():
+            return (spec.get("dd") or "").strip()
+    return ""
+
+
+def book_genre(book: dict[str, Any]) -> str:
+    return (book.get("genre") or book_spec_value(book, "Genre") or "Romance").strip()
+
+
+def book_pages(book: dict[str, Any]) -> int | None:
+    if isinstance(book.get("numberOfPages"), int):
+        return book["numberOfPages"]
+    raw = book_spec_value(book, "Umfang")
+    m = re.search(r"(\d{2,4})", raw)
+    return int(m.group(1)) if m else None
+
+
+def book_publisher_url(book: dict[str, Any]) -> str:
+    if book.get("publisherUrl"):
+        return str(book["publisherUrl"]).strip()
+    buy_links = book.get("buyLinks") or []
+    if buy_links and buy_links[0].get("url"):
+        parts = urlsplit(buy_links[0]["url"])
+        if parts.scheme and parts.netloc:
+            return f"{parts.scheme}://{parts.netloc}/"
+    return ""
+
+
+def format_release_phrase(book: dict[str, Any]) -> str:
+    """Turn 'Ab 12.01.2027' or ISO '2027-01-12' into 'ab 12.01.2027' for modal copy."""
+    badge = (book.get("releaseBadge") or "").strip()
+    if badge.lower().startswith("ab "):
+        return "ab " + badge[3:].strip()
+    rel = (book.get("releaseDate") or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", rel):
+        y, m, d = rel.split("-")
+        return f"ab {d}.{m}.{y}"
+    return badge
+
+
 def render_preorder_modal(book: dict[str, Any], modal_id: str = "preorder-modal", *, released: bool = False) -> str:
+    buy_links = book.get("buyLinks") or []
+    if not buy_links:
+        return ""
     release_override = book.get("releaseOverride") or ""
     rows = []
-    for link in book["buyLinks"]:
+    for link in buy_links:
         detail_rel = link.get("detailReleased", link["detail"])
         tag_rel = link.get("tagReleased", link["tag"])
         detail_cur = detail_rel if released else link["detail"]
@@ -451,10 +528,12 @@ def render_preorder_modal(book: dict[str, Any], modal_id: str = "preorder-modal"
         else ""
     )
     title_cur = "Jetzt kaufen" if released else "Jetzt vorbestellen"
-    intro_pre = f'{book["title"]} (ab 12.01.2027) beim {book["publisher"]} vorbestellen:'
+    rel_phrase = format_release_phrase(book)
+    rel_paren = f" ({rel_phrase})" if rel_phrase else ""
+    intro_pre = f'{book["title"]}{rel_paren} beim {book["publisher"]} vorbestellen:'
     intro_rel = f'{book["title"]} beim {book["publisher"]} bestellen:'
-    intro_cur = esc(intro_rel) if released else f'<strong>{esc(book["title"])}</strong> (ab 12.01.2027) beim {esc(book["publisher"])} vorbestellen:'
-    return f"""  <dialog id="{esc(modal_id)}" class="site-dialog" role="dialog" aria-modal="true" aria-labelledby="{esc(modal_id)}-title" data-release-date="{esc(book["releaseDate"])}" data-release-override="{esc(release_override)}">
+    intro_cur = esc(intro_rel) if released else f'<strong>{esc(book["title"])}</strong>{esc(rel_paren)} beim {esc(book["publisher"])} vorbestellen:'
+    return f"""  <dialog id="{esc(modal_id)}" class="site-dialog" role="dialog" aria-modal="true" aria-labelledby="{esc(modal_id)}-title" data-release-date="{esc(book.get("releaseDate", ""))}" data-release-override="{esc(release_override)}">
     <div class="dialog-inner">
       <div class="dialog-head">
         <h2 id="{esc(modal_id)}-title" class="dialog-title" data-text-preorder="Jetzt vorbestellen" data-text-released="Jetzt kaufen">{title_cur}</h2>
@@ -578,26 +657,35 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
             plinth = plinths[idx % len(plinths)]
             m_id = "preorder-modal" if idx == 0 else f"preorder-modal-{b['id']}"
             b_released = is_book_released(b, today_override)
-            if idx > 0:
+            b_has_buy = bool(b.get("buyLinks"))
+            if idx > 0 and b_has_buy:
                 extra_modals.append(render_preorder_modal(b, modal_id=m_id, released=b_released))
             rel_override = b.get("releaseOverride") or ""
-            date_dot = b["releaseBadge"].replace("Ab ", "")
+            date_dot = (b.get("releaseBadge") or "").replace("Ab ", "").strip()
+            meta_parts = [p for p in (date_dot, b.get("publisher", "")) if p]
             shelf_btn_cur = "Kaufen" if b_released else "Vorbestellen"
             shelf_badge_hidden = " hidden" if b_released else ""
+            buy_btn_html = (
+                f'<button type="button" class="btn btn-gold btn-sm" data-open-dialog="{esc(m_id)}" data-text-preorder="Vorbestellen" data-text-released="Kaufen">{shelf_btn_cur}</button>'
+                if b_has_buy
+                else ""
+            )
+            cover_w = b.get("coverWidth", 1080)
+            cover_h = b.get("coverHeight", 1529)
             cards.append(
-                f"""          <article class="shelf-card" data-release-date="{esc(b["releaseDate"])}" data-release-override="{esc(rel_override)}">
+                f"""          <article class="shelf-card" data-release-date="{esc(b.get("releaseDate", ""))}" data-release-override="{esc(rel_override)}">
             <a class="shelf-plinth" style="--plinth-bg: {plinth};" href="buecher/{esc(b["slug"])}/">
               <span class="shelf-badge" data-preorder-only{shelf_badge_hidden}>Vorbestellung</span>
               <span class="book-obj">
-                <img src="{esc(b["coverImage"])}" alt="Buchcover {esc(b["title"])}" width="1080" height="1529" loading="lazy">
+                <img src="{esc(b["coverImage"])}" alt="Buchcover {esc(b["title"])}" width="{cover_w}" height="{cover_h}" loading="lazy">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </a>
             <div class="shelf-card-body">
-              <span class="shelf-card-meta">{esc(date_dot)} · {esc(b["publisher"])}</span>
+              <span class="shelf-card-meta">{esc(" · ".join(meta_parts))}</span>
               <h3 class="shelf-card-title">{esc(b["title"])}</h3>
               <div class="shelf-card-actions">
-                <button type="button" class="btn btn-gold btn-sm" data-open-dialog="{esc(m_id)}" data-text-preorder="Vorbestellen" data-text-released="Kaufen">{shelf_btn_cur}</button>
+                {buy_btn_html}
                 <a class="shelf-detail-link" href="buecher/{esc(b["slug"])}/">Details</a>
               </div>
             </div>
@@ -609,7 +697,7 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
           <p class="eyebrow">Alle Bücher</p>
           <h3 class="book-shelf-title">Im Bücherregal</h3>
         </div>
-        <div class="book-shelf-grid">
+        <div class="book-shelf-grid" data-count="{len(books)}">
 {chr(10).join(cards)}
         </div>
       </div>"""
@@ -681,8 +769,8 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
                     "url": f'{base_url}/buecher/{b["slug"]}/',
                     "image": f'{base_url}/{b["coverImage"]}',
                     "inLanguage": "de",
-                    "genre": "Romantic Suspense",
-                    "datePublished": b["releaseDate"],
+                    "genre": book_genre(b),
+                    **({"datePublished": b["releaseDate"]} if b.get("releaseDate") else {}),
                     "author": {"@id": f"{base_url}/#person"},
                     "publisher": {"@type": "Organization", "name": b["publisher"]},
                 }
@@ -703,6 +791,25 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
         json_ld=home_json_ld,
         google_verification=(site.get("googleSiteVerification") or "").strip(),
         goatcounter_url=(site.get("goatcounterUrl") or "").strip(),
+    )
+
+    featured_theme_style = book_theme_style(featured)
+    featured_cover_w = featured.get("coverWidth", 1080)
+    featured_cover_h = featured.get("coverHeight", 1529)
+    bonus_callout_html = (
+        f'\n            <p class="bonus-callout" data-preorder-only{bonus_hidden}><strong>Vorbestellbonus:</strong> {esc(featured["preorderShort"])}</p>'
+        if (featured.get("preorderShort") or "").strip()
+        else ""
+    )
+    featured_buy_btn_html = (
+        f'<button type="button" class="btn btn-gold" data-open-dialog="preorder-modal" data-text-preorder="Jetzt vorbestellen" data-text-released="Jetzt kaufen">{cta_cur}</button>\n              '
+        if featured.get("buyLinks")
+        else ""
+    )
+    featured_tropes_block = (
+        f'\n            <ul class="pill-list book-band-tropes" aria-label="Zentrale Tropes">\n{trope_pills_html}\n            </ul>'
+        if trope_pills_html
+        else ""
     )
 
     return f"""{head}
@@ -743,14 +850,14 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
     </section>
 
     <!-- 2. Buch (Featured Book Band) -->
-    <section id="buch" class="book-band on-dark" data-release-date="{esc(featured["releaseDate"])}" data-release-override="{esc(release_override)}">
+    <section id="buch" class="book-band on-dark"{featured_theme_style} data-release-date="{esc(featured.get("releaseDate", ""))}" data-release-override="{esc(release_override)}">
       <div class="container">
         <div class="book-band-grid">
           <div class="book-band-visual">
             <a class="book-arch home-book-arch" href="buecher/{esc(featured["slug"])}/" aria-label="Mehr zu {esc(featured["title"])}">
               <span class="release-badge" data-text-preorder="{esc(featured["releaseBadge"])}" data-text-released="{esc(badge_rel)}">{esc(badge_cur)}</span>
               <span class="book-obj book-tilt">
-                <img src="{esc(featured["coverImage"])}" alt="Buchcover von {esc(featured["title"])}" width="1080" height="1529">
+                <img src="{esc(featured["coverImage"])}" alt="Buchcover von {esc(featured["title"])}" width="{featured_cover_w}" height="{featured_cover_h}">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </a>
@@ -759,14 +866,9 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
             <p class="eyebrow" data-text-preorder="{esc(featured["homeEyebrow"])}" data-text-released="{esc(eyebrow_rel)}">{esc(eyebrow_cur)}</p>
             <h2 class="book-band-title">{esc(featured["title"])}</h2>
             <p class="book-band-tagline">{esc(featured["tagline"])}</p>
-            <p class="book-band-blurb">{esc(featured["shortBlurb"])}</p>
-            <ul class="pill-list book-band-tropes" aria-label="Zentrale Tropes">
-{trope_pills_html}
-            </ul>
-            <p class="bonus-callout" data-preorder-only{bonus_hidden}><strong>Vorbestellbonus:</strong> {esc(featured["preorderShort"])}</p>
+            <p class="book-band-blurb">{esc(featured["shortBlurb"])}</p>{featured_tropes_block}{bonus_callout_html}
             <div class="book-band-actions">
-              <button type="button" class="btn btn-gold" data-open-dialog="preorder-modal" data-text-preorder="Jetzt vorbestellen" data-text-released="Jetzt kaufen">{cta_cur}</button>
-              <a class="btn btn-outline-light" href="buecher/{esc(featured["slug"])}/">Mehr zum Buch</a>
+              {featured_buy_btn_html}<a class="btn btn-outline-light" href="buecher/{esc(featured["slug"])}/">Mehr zum Buch</a>
             </div>
           </div>
         </div>{shelf_html}
@@ -889,7 +991,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
     released = is_book_released(book, today_override)
 
     hero_location_html = (
-        esc(book["heroLocation"])
+        esc(book.get("heroLocation", ""))
         .replace("West Virginia", "West&nbsp;Virginia")
         .replace("Romantic Suspense", "Romantic&nbsp;Suspense")
     )
@@ -903,11 +1005,16 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
 
     tropes_hero_html = "\n".join(
         f'              <li class="pill pill-dark">{esc(t)}</li>'
-        for t in book["homeTropes"]
+        for t in (book.get("homeTropes") or [])
+    )
+    tropes_hero_block = (
+        f'\n            <ul class="pill-list book-hero-tropes" aria-label="Zentrale Tropes">\n{tropes_hero_html}\n            </ul>'
+        if tropes_hero_html
+        else ""
     )
 
     shop_buttons_html = []
-    for idx, link in enumerate(book["buyLinks"]):
+    for idx, link in enumerate(book.get("buyLinks") or []):
         cls = "shop-btn-print" if idx == 0 else "shop-btn-ebook"
         detail_rel = link.get("detailReleased", link["detail"])
         detail_cur = detail_rel if released else link["detail"]
@@ -920,16 +1027,34 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
                 {ICON_ARROW_UP_RIGHT}
               </a>"""
         )
+    shop_actions_block = (
+        f'\n            <div class="shop-actions">\n{chr(10).join(shop_buttons_html)}\n            </div>'
+        if shop_buttons_html
+        else ""
+    )
 
     synopsis_html = []
-    for para in book["fullSynopsis"]:
+    for para in (book.get("fullSynopsis") or [book.get("shortBlurb", "")]):
         if len(para) < 70:
             synopsis_html.append(f'            <p class="synopsis-beat">{esc(para)}</p>')
         else:
             synopsis_html.append(f'            <p>{esc(para)}</p>')
 
+    closing_quote_block = ""
+    if (book.get("closingLine") or "").strip():
+        cite_html = (
+            f'\n              <cite>{esc(book["closingCite"])}</cite>'
+            if (book.get("closingCite") or "").strip()
+            else ""
+        )
+        closing_quote_block = (
+            f'\n            <blockquote class="closing-quote">\n'
+            f'              <p>„{esc(book["closingLine"])}“</p>{cite_html}\n'
+            f'            </blockquote>'
+        )
+
     leads_html = []
-    for lead in book["leads"]:
+    for lead in (book.get("leads") or []):
         tone_cls = " lead-card-sage" if lead.get("tone") == "sage" else ""
         leads_html.append(
             f"""            <article class="lead-card{tone_cls}">
@@ -938,9 +1063,21 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
               <p class="lead-text">{esc(lead["text"])}</p>
             </article>"""
         )
+    leads_block = (
+        f"""
+          <div class="book-block">
+            <p class="eyebrow">Dual POV</p>
+            <h3 class="book-sub-heading">Zwei Perspektiven</h3>
+            <div class="leads-grid">
+{chr(10).join(leads_html)}
+            </div>
+          </div>"""
+        if leads_html
+        else ""
+    )
 
     trope_groups_html = []
-    for grp in book["tropeGroups"]:
+    for grp in (book.get("tropeGroups") or []):
         items = "\n".join(f'                <li class="pill">{esc(it)}</li>' for it in grp["items"])
         trope_groups_html.append(
             f"""            <div class="trope-group-card">
@@ -950,9 +1087,32 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
               </ul>
             </div>"""
         )
+    tropes_block = (
+        f"""
+          <div class="book-block">
+            <p class="eyebrow">Auf einen Blick</p>
+            <h3 class="book-sub-heading">Tropes &amp; Themen</h3>
+            <div class="tropes-groups">
+{chr(10).join(trope_groups_html)}
+            </div>
+          </div>"""
+        if trope_groups_html
+        else ""
+    )
+
+    content_note_block = ""
+    if (book.get("contentNote") or "").strip():
+        summary_text = book.get("contentNoteSummary") or "Hinweis zu sensiblen Inhalten (aufklappen)"
+        content_note_block = f"""
+          <div class="book-block">
+            <details id="inhaltshinweis" class="content-note">
+              <summary>{esc(summary_text)}</summary>
+              <p>{esc(book["contentNote"])}</p>
+            </details>
+          </div>"""
 
     specs_rows = []
-    for s in book["specs"]:
+    for s in (book.get("specs") or []):
         dt_rel = s.get("dtReleased")
         if dt_rel:
             dt_cur = dt_rel if released else s["dt"]
@@ -962,26 +1122,79 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
         specs_rows.append(f'              <div class="specs-item">{dt_html}<dd>{esc(s["dd"])}</dd></div>')
     specs_html = "\n".join(specs_rows)
 
-    lb = book["tropesLightbox"]
-    slides_json = json.dumps(
-        [
-            {
-                "src": f"{root}{book['tropesImage']}",
-                "alt": f"Tropes-Grafik zu {book['title']} ({book['publisher']})",
-                "caption": lb["caption"],
-            },
-            {
-                "src": f"{root}{book['coverImage']}",
-                "alt": f"Buchcover von {book['title']}",
-                "caption": lb["slide2Note"],
-            },
-        ],
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    tropes_img = (book.get("tropesImage") or "").strip()
+    lb = book.get("tropesLightbox") or {}
+    tropes_card_html = ""
+    lightbox_html = ""
+    if tropes_img and lb:
+        slides_json = json.dumps(
+            [
+                {
+                    "src": f"{root}{tropes_img}",
+                    "alt": f"Tropes-Grafik zu {book['title']} ({book['publisher']})",
+                    "caption": lb.get("caption", ""),
+                },
+                {
+                    "src": f"{root}{book['coverImage']}",
+                    "alt": f"Buchcover von {book['title']}",
+                    "caption": lb.get("slide2Note", book["title"]),
+                },
+            ],
+            ensure_ascii=False,
+        ).replace("</", "<\\/")
+        tropes_card_html = f"""
+          <button type="button" class="tropes-card-btn" data-open-lightbox="0">
+            <span class="tropes-graphic-frame">
+              <img src="{root}{esc(tropes_img)}" alt="Tropes-Grafik zu {esc(book["title"])}" width="399" height="501" loading="lazy">
+            </span>
+            <span class="tropes-card-caption">
+              <span>Tropes-Grafik vergrößern</span>
+              {ICON_EXPAND}
+            </span>
+          </button>"""
+        lightbox_html = f"""
+  <!-- Standalone 2-Slide Tropes Lightbox -->
+  <dialog id="tropes-lightbox" class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-inner">
+      <div class="lightbox-media">
+        <span class="lightbox-counter">{ICON_LAYERS}<span data-lightbox-counter>1 / 2</span></span>
+        <div class="lightbox-stage">
+          <img src="{root}{esc(tropes_img)}" alt="Tropes-Grafik zu {esc(book["title"])}" data-lightbox-img>
+        </div>
+        <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Vorheriges Bild">{ICON_CHEVRON_LEFT}</button>
+        <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Nächstes Bild">{ICON_CHEVRON_RIGHT}</button>
+      </div>
+      <div class="lightbox-info">
+        <div class="lightbox-head">
+          <div class="lightbox-author">
+            <div class="mini-avatar">
+              <img src="{root}assets/img/lena-avatar.webp" alt="Lena Stanski" width="200" height="200">
+            </div>
+            <div>
+              <p class="lightbox-handle">{esc(author["handle"])}</p>
+              <p class="lightbox-credit">{esc(lb.get("credit", ""))}</p>
+            </div>
+          </div>
+          <button type="button" class="dialog-close" data-close-dialog aria-label="Ansicht schließen">{ICON_CLOSE}</button>
+        </div>
+        <h2 id="lightbox-title" class="lightbox-title">{esc(lb.get("title", book["title"]))}</h2>
+        <p class="lightbox-caption" data-lightbox-caption>{esc(lb.get("caption", ""))}</p>
+        <div class="lightbox-dots" role="tablist" aria-label="Bildauswahl">
+          <button type="button" class="lightbox-dot" role="tab" aria-selected="true" aria-label="Tropes-Grafik" data-lightbox-dot="0"></button>
+          <button type="button" class="lightbox-dot" role="tab" aria-selected="false" aria-label="Buchcover" data-lightbox-dot="1"></button>
+        </div>
+        <div class="lightbox-footer">
+          <a class="btn btn-primary btn-md btn-full" href="{esc(author["igUrl"])}" target="_blank" rel="noopener">Auf Instagram ansehen{ICON_ARROW_UP_RIGHT}</a>
+          <p class="lightbox-disclaimer">{esc(lb.get("disclaimer", ""))}</p>
+        </div>
+      </div>
+    </div>
+    <script id="lightbox-slides-data" type="application/json">{slides_json}</script>
+  </dialog>"""
 
     divider = (
         book_horizon_html()
-        if book.get("theme", {}).get("bookDivider", "pine-ridge-academy") == "pine-ridge-academy"
+        if book.get("theme", {}).get("bookDivider", "none") == "pine-ridge-academy"
         else ""
     )
 
@@ -991,15 +1204,51 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
         else book.get("metaDescription", book["shortBlurb"])
     )
     chip_rel = book.get("heroChipReleased", "Jetzt erhältlich")
-    chip_cur = chip_rel if released else book["heroChip"]
+    chip_cur = chip_rel if released else book.get("heroChip", book.get("releaseBadge", ""))
     bonus_hidden = " hidden" if released else ""
+    bonus_sidebar_html = (
+        f"""          <div class="sidebar-card bonus-sidebar-card" data-preorder-only{bonus_hidden}>
+            <div class="bonus-card-head">
+              <div class="mini-avatar">
+                <img src="{root}assets/img/lena-avatar.webp" alt="Lena Stanski" width="200" height="200" loading="lazy">
+              </div>
+              <p class="eyebrow">Vorbestellbonus</p>
+            </div>
+            <p class="bonus-card-text">{esc(book["preorderFull"])}</p>
+          </div>"""
+        if (book.get("preorderFull") or "").strip()
+        else ""
+    )
+    age_link_html = (
+        f'\n              <a class="book-age-link" href="#inhaltshinweis">{esc(book["heroAgeLink"])}</a>'
+        if (book.get("heroAgeLink") or "").strip() and (book.get("contentNote") or "").strip()
+        else ""
+    )
+    location_html = (
+        f'\n            <p class="eyebrow book-location">{hero_location_html}</p>'
+        if hero_location_html
+        else ""
+    )
+    specs_card_html = (
+        f"""
+          <div class="sidebar-card">
+            <p class="eyebrow">Produktdetails</p>
+            <dl class="specs-dl">
+{specs_html}
+            </dl>
+          </div>"""
+        if specs_html
+        else ""
+    )
 
     base_url = site["url"].rstrip("/")
     book_url = f'{base_url}/buecher/{book["slug"]}/'
     book_img_url = f'{base_url}/{book["coverImage"]}'
     product_url = book["buyLinks"][0]["url"].split("?", 1)[0] if book.get("buyLinks") else ""
+    pub_url = book_publisher_url(book)
+    pages_num = book_pages(book)
     work_examples = []
-    for idx, link in enumerate(book.get("buyLinks", [])):
+    for idx, link in enumerate(book.get("buyLinks") or []):
         work_examples.append(
             {
                 "@type": "Book",
@@ -1009,34 +1258,39 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
                 "inLanguage": "de",
             }
         )
+    publisher_ld: dict[str, Any] = {"@type": "Organization", "name": book["publisher"]}
+    if pub_url:
+        publisher_ld["url"] = pub_url
+    book_ld_node: dict[str, Any] = {
+        "@type": "Book",
+        "@id": f"{book_url}#book",
+        "name": book["title"],
+        "url": book_url,
+        "image": book_img_url,
+        "description": book_desc,
+        "inLanguage": "de",
+        "genre": book_genre(book),
+        "author": {
+            "@type": "Person",
+            "@id": f"{base_url}/#person",
+            "name": author["name"],
+            "url": f"{base_url}/",
+        },
+        "publisher": publisher_ld,
+    }
+    if book.get("releaseDate"):
+        book_ld_node["datePublished"] = book["releaseDate"]
+    if pages_num is not None:
+        book_ld_node["numberOfPages"] = pages_num
+    if product_url:
+        book_ld_node["sameAs"] = product_url
+    if work_examples:
+        book_ld_node["workExample"] = work_examples
+
     book_json_ld: dict[str, Any] = {
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "Book",
-                "@id": f"{book_url}#book",
-                "name": book["title"],
-                "url": book_url,
-                "image": book_img_url,
-                "description": book_desc,
-                "inLanguage": "de",
-                "genre": "Romantic Suspense",
-                "datePublished": book["releaseDate"],
-                "numberOfPages": 400,
-                "author": {
-                    "@type": "Person",
-                    "@id": f"{base_url}/#person",
-                    "name": author["name"],
-                    "url": f"{base_url}/",
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": book["publisher"],
-                    "url": "https://poppy-verlag.de/",
-                },
-                **({"sameAs": product_url} if product_url else {}),
-                **({"workExample": work_examples} if work_examples else {}),
-            },
+            book_ld_node,
             {
                 "@type": "BreadcrumbList",
                 "itemListElement": [
@@ -1058,7 +1312,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
     }
 
     head = render_head(
-        title=book["pageTitle"],
+        title=book.get("pageTitle", f'{book["title"]} – {author["name"]}'),
         description=book_desc,
         canonical_url=book_url,
         root=root,
@@ -1071,9 +1325,13 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
         extra_css=["assets/css/book.css"],
     )
 
+    page_theme_style = book_theme_style(book)
+    cover_w = book.get("coverWidth", 1080)
+    cover_h = book.get("coverHeight", 1529)
+
     return f"""{head}
 <body>
-<div class="site-shell" data-release-date="{esc(book["releaseDate"])}" data-release-override="{esc(release_override)}">
+<div class="site-shell"{page_theme_style} data-release-date="{esc(book.get("releaseDate", ""))}" data-release-override="{esc(release_override)}">
 {render_header(data, root=root, active="book")}
   <main id="main">
     <!-- Book Hero -->
@@ -1084,7 +1342,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
           <div class="book-hero-visual">
             <div class="book-arch book-page-arch">
               <span class="book-obj">
-                <img src="{root}{esc(book["coverImage"])}" alt="Buchcover von {esc(book["title"])}" width="1080" height="1529">
+                <img src="{root}{esc(book["coverImage"])}" alt="Buchcover von {esc(book["title"])}" width="{cover_w}" height="{cover_h}">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </div>
@@ -1092,18 +1350,10 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
 
           <div class="book-hero-copy">
             <div class="book-status-row">
-              <span class="book-chip" data-text-preorder="{esc(book["heroChip"])}" data-text-released="{esc(chip_rel)}">{esc(chip_cur)}</span>
-              <a class="book-age-link" href="#inhaltshinweis">{esc(book["heroAgeLink"])}</a>
-            </div>
-            <p class="eyebrow book-location">{hero_location_html}</p>
+              <span class="book-chip" data-text-preorder="{esc(book.get("heroChip", ""))}" data-text-released="{esc(chip_rel)}">{esc(chip_cur)}</span>{age_link_html}
+            </div>{location_html}
             <h1 class="book-page-title">{title_html}</h1>
-            <p class="book-page-tagline">{esc(book["tagline"])}</p>
-            <ul class="pill-list book-hero-tropes" aria-label="Zentrale Tropes">
-{tropes_hero_html}
-            </ul>
-            <div class="shop-actions">
-{chr(10).join(shop_buttons_html)}
-            </div>{price_note_block}
+            <p class="book-page-tagline">{esc(book.get("tagline", ""))}</p>{tropes_hero_block}{shop_actions_block}{price_note_block}
           </div>
         </div>
       </div>
@@ -1119,108 +1369,17 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
             <h2 class="book-section-heading">Klappentext</h2>
             <div class="synopsis-prose">
 {chr(10).join(synopsis_html)}
-            </div>
-            <blockquote class="closing-quote">
-              <p>„{esc(book["closingLine"])}“</p>
-              <cite>{esc(book["closingCite"])}</cite>
-            </blockquote>
-          </div>
-
-          <div class="book-block">
-            <p class="eyebrow">Dual POV</p>
-            <h3 class="book-sub-heading">Zwei Perspektiven</h3>
-            <div class="leads-grid">
-{chr(10).join(leads_html)}
-            </div>
-          </div>
-
-          <div class="book-block">
-            <p class="eyebrow">Auf einen Blick</p>
-            <h3 class="book-sub-heading">Tropes &amp; Themen</h3>
-            <div class="tropes-groups">
-{chr(10).join(trope_groups_html)}
-            </div>
-          </div>
-
-          <div class="book-block">
-            <details id="inhaltshinweis" class="content-note">
-              <summary>{esc(book["contentNoteSummary"])}</summary>
-              <p>{esc(book["contentNote"])}</p>
-            </details>
-          </div>
+            </div>{closing_quote_block}
+          </div>{leads_block}{tropes_block}{content_note_block}
         </div>
 
         <aside class="book-sidebar" aria-label="Buchdetails und Vorbestellbonus">
-          <div class="sidebar-card bonus-sidebar-card" data-preorder-only{bonus_hidden}>
-            <div class="bonus-card-head">
-              <div class="mini-avatar">
-                <img src="{root}assets/img/lena-avatar.webp" alt="Lena Stanski" width="200" height="200" loading="lazy">
-              </div>
-              <p class="eyebrow">Vorbestellbonus</p>
-            </div>
-            <p class="bonus-card-text">{esc(book["preorderFull"])}</p>
-          </div>
-
-          <button type="button" class="tropes-card-btn" data-open-lightbox="0">
-            <span class="tropes-graphic-frame">
-              <img src="{root}{esc(book["tropesImage"])}" alt="Tropes-Grafik zu {esc(book["title"])}" width="399" height="501" loading="lazy">
-            </span>
-            <span class="tropes-card-caption">
-              <span>Tropes-Grafik vergrößern</span>
-              {ICON_EXPAND}
-            </span>
-          </button>
-
-          <div class="sidebar-card">
-            <p class="eyebrow">Produktdetails</p>
-            <dl class="specs-dl">
-{specs_html}
-            </dl>
-          </div>
+{bonus_sidebar_html}{tropes_card_html}{specs_card_html}
         </aside>
       </div>
     </section>
   </main>
-{render_footer(data, root=root)}
-
-  <!-- Standalone 2-Slide Tropes Lightbox -->
-  <dialog id="tropes-lightbox" class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
-    <div class="lightbox-inner">
-      <div class="lightbox-media">
-        <span class="lightbox-counter">{ICON_LAYERS}<span data-lightbox-counter>1 / 2</span></span>
-        <div class="lightbox-stage">
-          <img src="{root}{esc(book["tropesImage"])}" alt="Tropes-Grafik zu {esc(book["title"])}" data-lightbox-img>
-        </div>
-        <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Vorheriges Bild">{ICON_CHEVRON_LEFT}</button>
-        <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Nächstes Bild">{ICON_CHEVRON_RIGHT}</button>
-      </div>
-      <div class="lightbox-info">
-        <div class="lightbox-head">
-          <div class="lightbox-author">
-            <div class="mini-avatar">
-              <img src="{root}assets/img/lena-avatar.webp" alt="Lena Stanski" width="200" height="200">
-            </div>
-            <div>
-              <p class="lightbox-handle">{esc(author["handle"])}</p>
-              <p class="lightbox-credit">{esc(lb["credit"])}</p>
-            </div>
-          </div>
-          <button type="button" class="dialog-close" data-close-dialog aria-label="Ansicht schließen">{ICON_CLOSE}</button>
-        </div>
-        <h2 id="lightbox-title" class="lightbox-title">{esc(lb["title"])}</h2>
-        <p class="lightbox-caption" data-lightbox-caption>{esc(lb["caption"])}</p>
-        <div class="lightbox-dots" role="tablist" aria-label="Bildauswahl">
-          <button type="button" class="lightbox-dot" role="tab" aria-selected="true" aria-label="Tropes-Grafik" data-lightbox-dot="0"></button>
-          <button type="button" class="lightbox-dot" role="tab" aria-selected="false" aria-label="Buchcover" data-lightbox-dot="1"></button>
-        </div>
-        <div class="lightbox-footer">
-          <a class="btn btn-primary btn-md btn-full" href="{esc(author["igUrl"])}" target="_blank" rel="noopener">Auf Instagram ansehen{ICON_ARROW_UP_RIGHT}</a>
-          <p class="lightbox-disclaimer">{esc(lb["disclaimer"])}</p>
-        </div>
-      </div>
-    </div>
-    <script id="lightbox-slides-data" type="application/json">{slides_json}</script>
-  </dialog>
+{render_footer(data, root=root)}{lightbox_html}
 </div>
 </body>
 </html>
