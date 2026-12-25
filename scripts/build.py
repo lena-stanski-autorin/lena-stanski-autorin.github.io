@@ -589,7 +589,7 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
             <a class="shelf-plinth" style="--plinth-bg: {plinth};" href="buecher/{esc(b["slug"])}/">
               <span class="shelf-badge" data-preorder-only{shelf_badge_hidden}>Vorbestellung</span>
               <span class="book-obj">
-                <img src="{esc(b["coverImage"])}" alt="Buchcover {esc(b["title"])}" width="380" height="560" loading="lazy">
+                <img src="{esc(b["coverImage"])}" alt="Buchcover {esc(b["title"])}" width="1080" height="1529" loading="lazy">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </a>
@@ -750,7 +750,7 @@ def build_home_page(data: dict[str, Any], *, today_override: str | None = None) 
             <a class="book-arch home-book-arch" href="buecher/{esc(featured["slug"])}/" aria-label="Mehr zu {esc(featured["title"])}">
               <span class="release-badge" data-text-preorder="{esc(featured["releaseBadge"])}" data-text-released="{esc(badge_rel)}">{esc(badge_cur)}</span>
               <span class="book-obj book-tilt">
-                <img src="{esc(featured["coverImage"])}" alt="Buchcover von {esc(featured["title"])}" width="380" height="560">
+                <img src="{esc(featured["coverImage"])}" alt="Buchcover von {esc(featured["title"])}" width="1080" height="1529">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </a>
@@ -1084,7 +1084,7 @@ def build_book_page(data: dict[str, Any], book: dict[str, Any], *, today_overrid
           <div class="book-hero-visual">
             <div class="book-arch book-page-arch">
               <span class="book-obj">
-                <img src="{root}{esc(book["coverImage"])}" alt="Buchcover von {esc(book["title"])}" width="380" height="560">
+                <img src="{root}{esc(book["coverImage"])}" alt="Buchcover von {esc(book["title"])}" width="1080" height="1529">
                 <span class="book-spine-sheen" aria-hidden="true"></span>
               </span>
             </div>
